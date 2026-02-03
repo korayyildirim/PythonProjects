@@ -3,44 +3,74 @@ import email
 import os
 from dotenv import load_dotenv
 from email.header import decode_header
+from bs4 import BeautifulSoup
+import html
+import re
 load_dotenv()
+
+def remove_html_tags(text):
+    #Removes Html Tags
+    soup = BeautifulSoup(text,"html.parser")
+    text = soup.text.replace("\u00AD", "")
+    text = re.sub(r"\s+", " ", text).strip()
+    return text # remove unnecessary spaces
+# Load environment data 
 
 email_address = os.getenv("EMAIL")
 password = os.getenv("PASSWORD")
 imap_server = "imap.web.de"
 
-def clean(text):
-    # clean text for creating a folder
-    return "".join(c if c.isalnum() else "_" for c in text)
-
 imap = imaplib.IMAP4_SSL(imap_server)
 imap.login(email_address,password)
 _,messages  = imap.select("Inbox")
 messages = int(messages[0])
-N = 10
-_, msgnums = imap.search(None, "ALL")
 
+N = 3 #Number of Emails to load
+#_, msgnums = imap.search(None, "ALL")
+
+#go through emails
 for i in range(messages , messages -N, -1):
     _, data = imap.fetch(str(i) ,"(RFC822)")
-
+    
     for response in data:
+
         if isinstance(response,tuple):
+
             msg = email.message_from_bytes(response[1])
             subject= decode_header(msg["Subject"])
             #print(f"{subject}")
             decoded_subject = ""
+            # Decode subject
             for x in subject:
                 if isinstance(x[0], bytes):
                     if(x[1] is not None):
                     # if it's a bytes, decode to str
                         decoded_subject+=x[0].decode(x[1])
                     else:
+                        # if no decoder is provided default to utf-8
+                        print(decoded_subject)
                         decoded_subject += x[0].decode('utf-8')
+                else:
+                    decoded_subject += x[0]
+            # print(f"Message Number: {i}")
+            print("_______________________________________________________________")
+            print(f"From: {msg.get('From')}")
+            print("_______________________________________________________________")
+            print(f"To: {msg.get('To')}")
+            print("_______________________________________________________________")
+            # print(f"BCC: {msg.get('BCC')}")
+            # print("_______________________________________________________________")
+            print(f"Date: {msg.get('Date')}")
+            print("_______________________________________________________________")
+            print(f"Subject:{decoded_subject}")
+            print("_______________________________________________________________")
 
+            
             if msg.is_multipart():
 
                 # iterate over email parts
                 for part in msg.walk():
+
                     # extract content type of email
                     content_type = part.get_content_type()
                     content_disposition = str(part.get("Content-Disposition"))
@@ -49,19 +79,22 @@ for i in range(messages , messages -N, -1):
                         # get the email body
                         body = part.get_payload(decode=True).decode()
                     except:
+
                         pass
+
                     if content_type == "text/plain":
                         # print text/plain emails and skip attachments
-                        print(body)
+                        print("body")
             else:
                 # extract content type of email
                 content_type = msg.get_content_type()
                 # get the email body
                 body = msg.get_payload(decode=True).decode()
-                if content_type == "text/plain":
+                if content_type == "text/html":
                     # print only text email parts
-                    print(body)
-print("_______________________________________________________________")
+                    body = remove_html_tags(body)
+                    #print(body)
+            print("*****************************************************************")
     # print(f"Message Number: {i}")
     # print("_______________________________________________________________")
     # print(f"From: {message.get('From')}")
