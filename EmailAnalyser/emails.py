@@ -4,7 +4,6 @@ import os
 from dotenv import load_dotenv
 from email.header import decode_header
 from bs4 import BeautifulSoup
-import html
 import re
 load_dotenv()
 
