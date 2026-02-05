@@ -6,6 +6,7 @@ The Goal is to Analyze my emails. This is achieved by getting the mails through 
 - [x] Load Emails
 - [x] Clean Email Text
 - [ ] Store Data in csv format for now
-- [ ] Refactor Email Loader into a class 
+- [x] Refactor Email Loader into a class 
+- [ ] Write Docstring in Numpy Format https://numpydoc.readthedocs.io/en/latest/format.html
 - [ ] Get the Email and Password through user input 
 - [ ] Analyze the data with NLP techniques

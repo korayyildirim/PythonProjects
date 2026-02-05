@@ -1,0 +1,147 @@
+import imaplib
+import email
+import os
+from email.header import decode_header
+from bs4 import BeautifulSoup
+import re
+from dotenv import load_dotenv
+
+class Email_Loader:
+    """Class for Holding the Functionality for loading emails from imap server.
+    """
+    def __init__(self,email_address: str, password: str, imap_server: str) -> None :
+        """Initializer Function of Email_Loader.
+
+        Parameters
+        ----------
+        email_address : str
+            The email address u want to load emails from.
+        password : str
+            User password.
+        imap_server : str
+            Address of the Imap server.
+        """
+        self.email_address = email_address
+        self.password = password
+        self.imap_server = imap_server
+
+    def connect_to_server(self, mailbox: str = "INBOX") -> None :
+        """Connects the Email_Loader Class to the Provided mailbox.
+
+        Parameters
+        ----------
+        mailbox : str, optional
+            Name of the desired mailbox, by default "INBOX"
+        """
+        self.imap = imaplib.IMAP4_SSL(self.imap_server)
+        self.imap.login(self.email_address, self.password)
+        _,messages  = self.imap.select(mailbox)
+        self.messages = int(messages[0])
+        print(f"Connected to {mailbox}")
+
+    def clean_text(self,text: str)-> str :
+        """Cleans the text from unnecessary characters and strings like links and html tags.
+
+        Parameters
+        ----------
+        text : str
+            _description_
+
+        Returns
+        -------
+        str
+            Cleaned text.
+        """
+        soup = BeautifulSoup(text,"html.parser")
+        text = soup.text.replace("\u00AD", "")  # Removes SOft Hyphen for better readability 
+        text = re.sub(r'\w+:\/{2}[\d\w-]+(\.[\d\w-]+)*(?:(?:\/[^\s/]*))*',"",text) # removes Links
+        text = re.sub(r'[^a-zA-Z0-9 äüöÄÜÖ]'," ",text).strip()    # removes non word characters
+        text = re.sub(r"\s+", " ", text) # removes unnecessary spaces
+
+        return text 
+    
+    def load_emails(self, number_of_mails:int = 1) :
+        """Loads and Prints the Number of Emails desired, after cleaning with meta info.
+            Note that this function loads from the newest Mails on the server.
+
+        Parameters
+        ----------
+        number_of_mails : int, optional
+            Number of Mail wanted, by default 1
+        """
+        for i in range(self.messages , self.messages - number_of_mails, -1):
+            _, data = self.imap.fetch(str(i) ,"(RFC822)")
+            
+            for response in data:
+
+                if isinstance(response,tuple):
+
+                    msg = email.message_from_bytes(response[1])
+                    subject= decode_header(msg["Subject"])
+                    #print(f"{subject}")
+                    decoded_subject = ""
+                    # Decode subject
+                    for x in subject:
+                        if isinstance(x[0], bytes):
+                            if(x[1] is not None):
+                            # if it's a bytes, decode to str
+                                decoded_subject+=x[0].decode(x[1])
+                            else:
+                                # if no decoder is provided default to utf-8
+                                print(decoded_subject)
+                                decoded_subject += x[0].decode('utf-8')
+                        else:
+                            decoded_subject += x[0]
+                    #TODO Remove this
+                    print(f"From: {msg.get('From')}")
+                    print("_______________________________________________________________")
+                    # print(f"To: {msg.get('To')}") #doesnt really make much sense
+                    # print("_______________________________________________________________")
+                    print(f"Date: {msg.get('Date')}")
+                    print("_______________________________________________________________")
+                    print(f"Subject:{decoded_subject}")
+                    print("_______________________________________________________________")
+
+                    # For multipart emails
+                    if msg.is_multipart():
+
+                        # iterate over email parts
+                        for part in msg.walk():
+
+                            # extract content type of email
+                            content_type = part.get_content_type()
+                            content_disposition = str(part.get("Content-Disposition"))
+                            
+                            try:
+                                # get the email body
+                                body = part.get_payload(decode=True).decode()
+                            except:
+
+                                pass
+
+                            if content_type ==  "text/plain":
+                                # print text/plain emails and skip attachments
+                                print(self.clean_text(body))
+                            elif content_type ==  "text/html":
+                                #prints html types
+                                print(self.clean_text(body))
+                                
+                    else:
+                        # extract content type of email
+                        content_type = msg.get_content_type()
+                        # get the email body
+                        body = msg.get_payload(decode=True).decode()
+                        if content_type == "text/html":
+                            # print only text email parts
+                            body = self.clean_text(body)
+                            #print(body)
+                    print("*****************************************************************")
+
+## Testing Area
+load_dotenv()
+email_address = os.getenv("EMAIL")
+password = os.getenv("PASSWORD")
+imap_server = "imap.web.de"
+email_loader = Email_Loader(email_address,password,imap_server)
+email_loader.connect_to_server("INBOX")
+email_loader.load_emails()
