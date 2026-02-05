@@ -7,14 +7,17 @@ from bs4 import BeautifulSoup
 import re
 load_dotenv()
 
-def remove_html_tags(text):
-    #Removes Html Tags
+def clean_text(text):
+    #Cleans the Provided Strings
     soup = BeautifulSoup(text,"html.parser")
-    text = soup.text.replace("\u00AD", "")
-    text = re.sub(r"\s+", " ", text).strip()
-    return text # remove unnecessary spaces
-# Load environment data 
+    text = soup.text.replace("\u00AD", "")  # Removes SOft Hyphen for better readability 
+    text = re.sub(r'\w+:\/{2}[\d\w-]+(\.[\d\w-]+)*(?:(?:\/[^\s/]*))*',"",text) # removes Links
+    text = re.sub(r'[^a-zA-Z0-9 äüöÄÜÖ]',"",text).strip()    # removes non word characters
+    text = re.sub(r"\s+", " ", text) # removes unnecessary spaces
 
+    return text 
+
+# Load environment data 
 email_address = os.getenv("EMAIL")
 password = os.getenv("PASSWORD")
 imap_server = "imap.web.de"
@@ -24,7 +27,7 @@ imap.login(email_address,password)
 _,messages  = imap.select("Inbox")
 messages = int(messages[0])
 
-N = 3 #Number of Emails to load
+N = 1 #Number of Emails to load
 #_, msgnums = imap.search(None, "ALL")
 
 #go through emails
@@ -80,10 +83,13 @@ for i in range(messages , messages -N, -1):
                     except:
 
                         pass
-
-                    if content_type == "text/plain":
+                    print(f"Content Type: {content_type}")
+                    if content_type ==  "text/plain":
                         # print text/plain emails and skip attachments
-                        print("body")
+                        print(clean_text(body))
+                    elif content_type ==  "text/html":
+                        print(clean_text(body))
+                        
             else:
                 # extract content type of email
                 content_type = msg.get_content_type()
@@ -91,7 +97,7 @@ for i in range(messages , messages -N, -1):
                 body = msg.get_payload(decode=True).decode()
                 if content_type == "text/html":
                     # print only text email parts
-                    body = remove_html_tags(body)
+                    body = clean_text(body)
                     #print(body)
             print("*****************************************************************")
     # print(f"Message Number: {i}")
