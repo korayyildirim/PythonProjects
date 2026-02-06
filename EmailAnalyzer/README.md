@@ -10,3 +10,5 @@ The Goal is to Analyze my emails. This is achieved by getting the mails through 
 - [ ] Write Docstring in Numpy Format https://numpydoc.readthedocs.io/en/latest/format.html
 - [ ] Get the Email and Password through user input 
 - [ ] Analyze the data with NLP techniques
+- [x] Add functionality to search the mails
+- [ ] Add functionality to Query times

@@ -55,23 +55,32 @@ class Email_Loader:
         soup = BeautifulSoup(text,"html.parser")
         text = soup.text.replace("\u00AD", "")  # Removes SOft Hyphen for better readability 
         text = re.sub(r'\w+:\/{2}[\d\w-]+(\.[\d\w-]+)*(?:(?:\/[^\s/]*))*',"",text) # removes Links
-        text = re.sub(r'[^a-zA-Z0-9 äüöÄÜÖ]'," ",text).strip()    # removes non word characters
+        text = re.sub(r'[^a-zA-Z0-9 äüöÄÜÖß]'," ",text).strip()    # removes non word characters
         text = re.sub(r"\s+", " ", text) # removes unnecessary spaces
 
         return text 
     
-    def load_emails(self, number_of_mails:int = 1) :
+    def load_emails(self, number_of_mails:int = 1,search_key:str = "FROM",search_string:str="") :
         """Loads and Prints the Number of Emails desired, after cleaning with meta info.
-            Note that this function loads from the newest Mails on the server.
+            Default Loads all Messages from Newest to oldest. Specify search parameters for specific mails.
+            Example for date search_key = "Before", search_string = "1-Feb-2026" 
+            Find the specification of the Search Command here https://www.rfc-editor.org/rfc/rfc3501#section-6.4.4 .
 
         Parameters
         ----------
         number_of_mails : int, optional
             Number of Mail wanted, by default 1
         """
-        for i in range(self.messages , self.messages - number_of_mails, -1):
+        # if search_string == "":
+        #     typ, searched_messages = self.imap.search(None, search_key)
+        # else:
+        
+        typ, searched_messages = self.imap.search(None, search_key,f'"{search_string}"')
+
+        searched_list=searched_messages[0].decode('utf-8').split()
+        # for i in range(self.messages , self.messages - number_of_mails, -1):
+        for i in range(len(searched_list),len(searched_list)-number_of_mails,-1):
             _, data = self.imap.fetch(str(i) ,"(RFC822)")
-            
             for response in data:
 
                 if isinstance(response,tuple):
@@ -137,6 +146,12 @@ class Email_Loader:
                             #print(body)
                     print("*****************************************************************")
 
+    def logout(self):
+        """logout function prints goodbye message of server
+        """
+        self.imap.close()
+        print(self.imap.logout()[0])
+
 ## Testing Area
 load_dotenv()
 email_address = os.getenv("EMAIL")
@@ -145,3 +160,5 @@ imap_server = "imap.web.de"
 email_loader = Email_Loader(email_address,password,imap_server)
 email_loader.connect_to_server("INBOX")
 email_loader.load_emails()
+#email_loader.search_mails()
+email_loader.logout()
