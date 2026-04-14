@@ -159,6 +159,6 @@ password = os.getenv("PASSWORD")
 imap_server = "imap.web.de"
 email_loader = Email_Loader(email_address,password,imap_server)
 email_loader.connect_to_server("INBOX")
-email_loader.load_emails()
+email_loader.load_emails(2)
 #email_loader.search_mails()
 email_loader.logout()
