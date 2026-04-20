@@ -6,6 +6,7 @@ from bs4 import BeautifulSoup
 import re
 from dotenv import load_dotenv
 from Email import Email
+from typing import Iterator
 
 class Email_Loader:
     """Class for Holding the Functionality for loading emails from imap server.
@@ -169,14 +170,33 @@ class Email_Loader:
         print(self.imap.logout()[0])
 
 # Testing Area
-load_dotenv()
-email_address = os.getenv("EMAIL")
-password = os.getenv("PASSWORD")
-imap_server = "imap.web.de"
-email_loader = Email_Loader(email_address,password,imap_server)
-email_loader.connect_to_server("INBOX")
-email_list = email_loader.load_emails(2)
-print(len(email_list))
-[email.print() for email in email_list]
-#email_loader.search_mails()
-email_loader.logout()
+# load_dotenv()
+# email_address = os.getenv("EMAIL")
+# password = os.getenv("PASSWORD")
+# imap_server = "imap.web.de"
+# email_loader = Email_Loader(email_address,password,imap_server)
+# email_loader.connect_to_server("INBOX")
+# email_list = email_loader.load_emails(2)
+# print([email.to_dict() for email in email_list])
+# email_loader.logout()
+# email_list = iter
+# print(type(email_list))
+# def x(number_of_mails):
+#     global email_list
+#     load_dotenv()
+#     email_address = os.getenv("EMAIL")
+#     password = os.getenv("PASSWORD")
+#     imap_server = "imap.web.de"
+#     email_loader = Email_Loader(email_address,password,imap_server)
+#     email_loader.connect_to_server("INBOX")
+#     email_list = email_loader.load_emails(number_of_mails)
+#     email_list = iter(email_list)
+#     print(type(email_list))
+# def load_from_iterator():
+#     """Call this function to go over the emails iterator"""
+#     global email_list
+#     print(type(email_list))
+#     return next(email_list)
+
+# y= load_from_iterator()
+# print(y.to_dict())

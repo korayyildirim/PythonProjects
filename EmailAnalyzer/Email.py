@@ -33,7 +33,7 @@ class Email:
             "sender" : self.sender,
             "date":self.date,
             "subject":self.subject,
-            "content":self.content,
+            "content":self.body,
         }
     def print(self):
         """
