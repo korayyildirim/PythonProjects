@@ -11,7 +11,7 @@ from typing import Iterator
 class Email_Loader:
     """Class for Holding the Functionality for loading emails from imap server.
     """
-    def __init__(self,email_address: str, password: str, imap_server: str,character_limit:int =1000) -> None :
+    def __init__(self,email_address: str, password: str, imap_server: str,character_limit:int =700) -> None :
         """Initializer Function of Email_Loader.
 
         Parameters
@@ -158,7 +158,7 @@ class Email_Loader:
                     # print("_______________________________________________________________")
                     # print("\n" + body[:self.character_limit] + "\n")
                     # print("*****************************************************************")
-            email_list.append(Email(msg.get('From'),msg.get('From'),decoded_subject,body[:self.character_limit]))
+            email_list.append(Email(msg.get('From'),msg.get('Date'),decoded_subject,body[:self.character_limit]))
         return email_list
 
 
@@ -179,24 +179,3 @@ class Email_Loader:
 # email_list = email_loader.load_emails(2)
 # print([email.to_dict() for email in email_list])
 # email_loader.logout()
-# email_list = iter
-# print(type(email_list))
-# def x(number_of_mails):
-#     global email_list
-#     load_dotenv()
-#     email_address = os.getenv("EMAIL")
-#     password = os.getenv("PASSWORD")
-#     imap_server = "imap.web.de"
-#     email_loader = Email_Loader(email_address,password,imap_server)
-#     email_loader.connect_to_server("INBOX")
-#     email_list = email_loader.load_emails(number_of_mails)
-#     email_list = iter(email_list)
-#     print(type(email_list))
-# def load_from_iterator():
-#     """Call this function to go over the emails iterator"""
-#     global email_list
-#     print(type(email_list))
-#     return next(email_list)
-
-# y= load_from_iterator()
-# print(y.to_dict())
